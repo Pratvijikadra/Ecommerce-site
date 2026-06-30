@@ -1,0 +1,83 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block start %}
+<section class="section-content padding-y bg-light" style="min-height: 80vh;">
+    <div class="container">
+        
+        <!-- Search Header Info -->
+        <div class="card p-3 mb-4 border-0 shadow-sm">
+            <h5 class="m-0 text-muted">
+                Search Results for: <span class="text-primary font-weight-bold">"{{ query }}"</span> 
+                <small class="text-muted ml-2">({{ products.count }} items found)</small>
+            </h5>
+        </div>
+
+        <div class="row">
+            {% if products %}
+                <!-- Loop through found products -->
+                {% for product in products %}
+                <div class="col-md-4 col-sm-6 col-lg-3 d-flex align-items-stretch">
+                    <figure class="card card-product-grid w-100 shadow-sm border-0 mb-4 position-relative" style="transition: transform 0.2s;">
+                        
+                        <!-- Product Image Link -->
+                        <a href="{% url 'get_product' product.slug %}" class="img-wrap text-center p-3 bg-white d-block" style="height: 220px;">
+                            {% if product.product_images.all %}
+                                <img src="{{ product.product_images.first.image.url }}" alt="{{ product.product_name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            {% else %}
+                                <img src="/media/defaults/no-image.png" alt="No image available" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            {% endif %}
+                        </a>
+                        
+                        <!-- Product Info -->
+                        <figcaption class="info-wrap p-3 bg-white border-top d-flex flex-column justify-content-between" style="flex-grow: 1;">
+                            <div>
+                                <a href="{% url 'get_product' product.slug %}" class="title text-dark font-weight-bold d-block text-truncate" title="{{ product.product_name }}">
+                                    {{ product.product_name }}
+                                </a>
+                                {% if product.category %}
+                                <small class="text-muted d-block mb-2">{{ product.category.category_name }}</small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-2">
+                                <div class="price-wrap mb-3">
+                                    <span class="price h5 text-primary font-weight-bold">₹{{ product.price }}</span>
+                                    {% if product.old_price %}
+                                    <del class="price-old text-muted small ml-2">₹{{ product.old_price }}</del>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- View Details Button -->
+                                <a href="{% url 'get_product' product.slug %}" class="btn btn-outline-primary btn-block btn-sm font-weight-bold">
+                                    View Details
+                                </a>
+                            </div>
+                        </figcaption>
+                    </figure>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Empty State (Jab koi product na mile) -->
+                <div class="col-12 text-center py-5">
+                    <div class="mb-4">
+                        <i class="fa fa-search text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <h3 class="h4 text-dark font-weight-bold">Sorry, no results found!</h3>
+                    <p class="text-muted">Please check the spelling or try searching for something else.</p>
+                    <a href="{% url 'index' %}" class="btn btn-primary px-4 mt-2">Go Back Home</a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<!-- Ek chota sa hover effect css block custom UI ko behtar banane ke liye -->
+<style>
+    .card-product-grid:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}

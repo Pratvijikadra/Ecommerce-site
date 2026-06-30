@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .invoice-box {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #eee;
+        }
+
+        .header {
+            text-align: center;
+            background: #3399cc;
+            color: white;
+            padding: 10px;
+        }
+
+        .details {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .total {
+            font-weight: bold;
+            color: #3399cc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-box">
+        <div class="header">
+            <h2>Order Confirmation & Invoice</h2>
+        </div>
+        <p>Hello {{ order.user.username }},</p>
+        <p>Thank you for your purchase! Your order has been successfully placed.</p>
+
+        <div class="details">
+            <strong>Order ID:</strong> {{ order.razor_pay_order_id }}<br>
+            <strong>Date:</strong> {{ order.updated_at|date:"D, d M Y" }}
+        </div>
+
+        <h3>Items Ordered:</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Size</th>
+                    <th>Color</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.cart_items.all %}
+                <tr>
+                    <td>{{ item.product.product_name }}</td>
+                    <td>{{ item.size_variant.size_name|default:"-" }}</td>
+                    <td>{{ item.color_variant.color_name|default:"-" }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.get_product_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="total" style="text-align: right; font-size: 18px;">
+            Grand Total: ₹{{ order.get_cart_total }}
+        </p>
+
+        <p>If you have any questions, feel free to reply to this email.</p>
+        <p>Best Regards,<br><strong>Pratvi Cart Team</strong></p>
+    </div>
+</body>
+
+</html>

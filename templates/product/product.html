@@ -1,0 +1,326 @@
+{% extends 'base/base.html' %}
+
+{% block start %}
+
+<section class="section-content padding-y bg">
+    <div class="container">
+
+        <!-- ============================ COMPONENT 1 ================================= -->
+        <div class="card">
+            <div class="row no-gutters">
+                <aside class="col-md-6">
+                    <article class="gallery-wrap">
+                        <div class="img-big-wrap">
+                            <div>
+                                {% if selected_big_image %}
+                                <a href="#">
+                                    <img src="/media/{{ selected_big_image.image }}">
+                                </a>
+                                {% elif product_images %}
+                                <a href="#">
+                                    <img src="/media/{{ product_images.first.image }}">
+                                </a>
+                                {% else %}
+                                <a href="#">
+                                    <img src="/media/{{ product.product_images.first.image }}">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div> <!-- slider-product.// -->
+                        <div class="thumbs-wrap">
+
+                            {% if selected_color %}
+                            <p class="mt-2">
+                                <strong>Selected Color:</strong> {{ selected_color }}
+                            </p>
+                            {% endif %}
+                            {% for image in product.product_images.all %}
+
+                            <!-- <a href="?image={{image.uid}}" class="item-thumb" 
+                            {% if selected_image == image.uid %} 
+                            border border-primary {% endif %} "> -->
+
+                            <a href="javascript:void(0)" onclick="select_image('{{image.uid}}',
+                            '{{image.color_variant.color_name}}')" class="item-thumb">
+
+
+
+                                <img src=" /media/{{image.image}}">
+
+                            </a>
+
+
+                            {% endfor %}
+
+                        </div> <!-- slider-nav.// -->
+
+
+
+                    </article> <!-- gallery-wrap .end// -->
+                </aside>
+                <main class="col-md-6 border-left">
+                    <article class="content-body">
+
+                        <h2 class="title">{{product.product_name}}</h2>
+                        <p class="small">{{product.product_description}}</p>
+
+                        <div class="rating-wrap my-3">
+                            <ul class="rating-stars">
+                                <li style="width:80%" class="stars-active">
+                                    <i class="fa fa-star"></i> <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i> <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                </li>
+                                <li>
+                                    <i class="fa fa-star"></i> <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i> <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                </li>
+                            </ul>
+                            <small class="label-rating text-muted">132 reviews</small>
+                            <small class="label-rating text-success"> <i class="fa fa-clipboard-check"></i> 154 orders
+                            </small>
+                        </div> <!-- rating-wrap.// -->
+
+                        <div class="mb-3">
+                            <var class="price h4">&#8377;
+                                {% if updated_price %}
+                                {{updated_price}}
+                                {% else %}
+                                {{product.price}}
+                                {% endif %}
+                                .00
+                            </var>
+                            <!-- <span class="text-muted">/per kg</span> -->
+                        </div> <!-- price-detail-wrap .// -->
+
+                        <p>{{product.product_desription}}</p>
+
+
+                        <dl class="row">
+                            <dt class="col-sm-3">Model#</dt>
+                            <dd class="col-sm-9">Odsy-1000</dd>
+
+                            <dt class="col-sm-3">Color</dt>
+                            <dd class="col-sm-9">Brown</dd>
+
+                            <dt class="col-sm-3">Delivery</dt>
+                            <dd class="col-sm-9">Russia, USA, and Europe </dd>
+                        </dl>
+
+                        <hr>
+                        <div class="form-row">
+                           
+                            {% if product.size_variants.count %}
+                            <div class="form-group col-md">
+                                <label>Select size</label>
+                                <div class="mt-1">
+
+
+                                    {% for size in product.size_variants.all %}
+<label class="custom-control custom-radio custom-control-inline">
+    <!-- value ko bahar rakha hai taaki har radio button ki apni size value ho -->
+    <input type="radio" onchange="get_correct_price('{{size.size_name}}')"
+           name="select_size" 
+           value="{{ size.size_name }}" 
+           {% if selected_size == size.size_name %} checked="" {% endif %} 
+           class="custom-control-input">
+    <div class="custom-control-label">
+        {{ size.size_name }}
+    </div>
+</label>
+{% endfor %}
+
+
+                                </div>
+                            </div> <!-- col.// -->
+                            {% endif %}
+
+
+
+
+                        </div> <!-- row.// -->
+
+                        <a href="#" class="btn  btn-primary"> Buy now </a>
+                        <!-- <a href="{% url 'add_to_cart' product.uid %}?color={{selected_color}}&variant={{selected_size}}&quantity=1"
+                            class="btn  btn-outline-primary" id="cart-btn"> <span class="text">Add to cart</span> <i
+                                class="fas fa-shopping-cart"></i> </a> -->
+
+                        {% if is_in_cart %}
+                        <!-- Agar product cart mein hai toh Go to Cart button -->
+                        <a href="{% url 'cart' %}" class="btn btn-success ">
+                            Go to Cart <i class="fa fa-arrow-right"></i>
+                        </a>
+                        {% else %}
+                        <!-- Agar cart mein nahi hai toh Add to Cart buttons -->
+
+                        <a href="{% url 'add_to_cart' product.uid %}?color={{selected_color}}&variant={{selected_size}}&quantity=1"
+                            class="btn btn-outline-primary" id="cart-btn" 
+                            onclick="checkSizeSelection(event)"  
+                            data-base-url="{% url 'add_to_cart' product.uid %}"
+   data-has-size="{% if product.size_variants.count %}true{% else %}false{% endif %}"
+   data-selected-color="{{ selected_color|default:'' }}"
+   data-selected-size="{{ selected_size|default:'' }}"
+   data-is-authenticated="{% if request.user.is_authenticated %}true{% else %}false
+   {% endif %}"
+        data-login-url="{% url 'login' %}">
+                            <span class="text">Add to cart</span> <i class="fas fa-shopping-cart"></i>
+                        </a>
+                        {% endif %}
+
+
+                        {% if messages %}
+                        {% for message in messages %}
+                        <span class="text-success ml-2">
+                            {{ message }}
+                        </span>
+                        {% endfor %}
+                        {% endif %}
+                    </article> <!-- product-info-aside .// -->
+                </main> <!-- col.// -->
+            </div> <!-- row.// -->
+        </div> <!-- card.// -->
+        <!-- ============================ COMPONENT 1 END .// ================================= -->
+
+
+    </div>
+</section>
+
+
+<!-- <script>
+    function get_correct_price(size) {
+        window.location.href = window.location.pathname + `?size=${size}`
+    }
+</script>
+
+<script>
+function get_correct_color(color){
+    window.location.href =
+        window.location.pathname + `?color=${color}`
+}
+</script> -->
+
+<!-- <script>
+    function get_correct_color(color) {
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('color', color);
+
+        window.location.href = url.toString();
+    }
+</script> -->
+
+<!-- 
+<script>
+    function get_correct_price(size) {
+
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('size', size);
+
+        window.location.href = url.toString();
+    }
+</script>
+
+
+<script>
+    function select_image(image_id, color) {
+
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('image', image_id);
+        url.searchParams.set('color', color);
+
+        window.location.href = url.toString();
+    }
+</script> -->
+
+<!-- <script>
+    function updateCartLink() {
+
+        let qty = document.getElementById('qty').value;
+
+        let btn = document.getElementById('cart-btn');
+
+        btn.href =
+            "{% url 'add_to_cart' product.uid %}" +
+            "?quantity=" + qty;
+    }
+
+    document
+        .getElementById('qty')
+        .addEventListener('change', updateCartLink);
+
+    updateCartLink();
+</script> -->
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    // Size aur Color select hone par page reload karne wale functions
+    function get_correct_price(size) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('size', size);
+        window.location.href = url.toString();
+    }
+
+    function select_image(image_id, color) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('image', image_id);
+        url.searchParams.set('color', color);
+        window.location.href = url.toString();
+    }
+
+    // Alert check karne ka pure JS tarika
+function checkSizeSelection(event) {
+    let btn = document.getElementById('cart-btn');
+    if (!btn) return;
+
+
+    let isAuthenticated = btn.getAttribute('data-is-authenticated') === 'true';
+    let loginUrl = btn.getAttribute('data-login-url');
+
+    // 🚀 STEP 1: Agar login nahi hai, toh direct redirect karein
+    if (!isAuthenticated) {
+        event.preventDefault();
+        window.location.href = loginUrl;
+        return false;
+    }    
+
+    // HTML se check kar rahe hain ki size variants hain ya nahi
+    let hasSize = btn.getAttribute('data-has-size') === 'true';
+    
+    if (hasSize) {
+        let selectedSize = document.querySelector('input[name="select_size"]:checked');
+        if (!selectedSize) {
+            event.preventDefault(); // Redirect rokega
+            alert("Please select a size before adding the product to the cart!");
+            return false;
+        }
+    }
+}
+
+    
+
+   
+
+    
+
+
+    
+</script>
+
+
+
+
+
+
+{% endblock %}

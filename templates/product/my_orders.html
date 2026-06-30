@@ -1,0 +1,73 @@
+<!-- {% extends "base.html" %}
+{% block start %}
+<section class="section-content padding-y bg-light" style="min-height: 80vh;">
+    <div class="container">
+        <h4 class="card-title mb-4 font-weight-bold">My Orders History</h4>
+        
+        {% if orders %}
+            {% for order in orders %}
+            <div class="card mb-4 border-0 shadow-sm">
+                <header class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
+                    <div>
+                        <span class="text-muted">Order ID:</span> <strong class="text-dark">#{{ order.id }}</strong>
+                        <span class="text-muted ml-3">Placed on:</span> <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted">Total Paid:</span> <strong class="text-primary h5 mb-0">₹{{ order.total_amount }}</strong>
+                    </div>
+                </header>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            {% for item in order.items.all %}
+                            <div class="d-flex align-items-center mb-3">
+                                {% if item.product %}
+                                {% if item.product.product_images.all %}
+                                    <img src="{{ item.product.product_images.first.image.url }}" class="img-thumbnail mr-3" style="width: 60px; height: 60px; object-fit: contain;">
+                                {% else %}
+                                    <img src="/media/defaults/no-image.png" class="img-thumbnail mr-3" style="width: 60px; height: 60px; object-fit: contain;">
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0 font-weight-bold">
+                                        {% if item.product %}
+                                            {{ item.product.product_name }}
+                                        {% else %}
+                                            <span class="text-muted">Product no longer available</span>
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">Qty: {{ item.quantity }} | Price: ₹{{ item.price }} | Size: {{ item.size|default:"Standard" }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 text-md-right">
+                            {% if order.status == 'Delivered' %}
+                                <div class="mb-2">
+                                    <span class="badge badge-success p-2 rounded">
+                                        <i class="fa fa-check-circle mr-1) "></i> Delivered
+                                    </span>
+                                </div>
+                                <small class="text-muted d-block">Your item has been safely delivered.</small>
+                            {% elif order.status == 'Shipped' %}
+                                <span class="badge badge-info p-2 rounded"><i class="fa fa-truck mr-1"></i> In Transit (Shipped)</span>
+                            {% elif order.status == 'Cancelled' %}
+                                <span class="badge badge-danger p-2 rounded"><i class="fa fa-times-circle mr-1"></i> Cancelled</span>
+                            {% else %}
+                                <span class="badge badge-warning p-2 rounded"><i class="fa fa-clock mr-1"></i> Order Processed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 bg-white rounded shadow-sm">
+                <i class="fa fa-cube text-muted mb-3" style="font-size: 3.5rem; opacity: 0.4;"></i>
+                <h5>You haven't ordered anything yet!</h5>
+                <a href="{% url 'index' %}" class="btn btn-primary mt-2 btn-sm px-4">Shop Now</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %} -->

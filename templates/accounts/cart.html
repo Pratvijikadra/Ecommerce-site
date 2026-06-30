@@ -1,0 +1,321 @@
+{% extends 'base/base.html' %}
+
+{% block start %}
+<section class="section-content padding-y">
+    <div class="container">
+        <div class="row">
+            <main class="col-md-9">
+                <div class="card">
+                    <table class="table table-borderless table-shopping-cart">
+                        <thead class="text-muted border-bottom">
+                            <tr class="small text-uppercase">
+                                <th scope="col">Product</th>
+                                <th scope="col" width="120">Quantity</th>
+                                <th scope="col" width="120">Price</th>
+                                <th scope="col" class="text-right" width="200"> </th>
+                            </tr>
+                            
+                        </thead>
+                        
+                        <tbody>
+                            {% if cart.cart_items.count == 0 %}
+                            
+                            <tr>
+                                
+                                <td colspan="4" class="text-center">Your cart is empty.</td>
+                            </tr>
+                            {% else %}
+                            {% for cart_item in cart.cart_items.all %}
+                            <tr>
+                                
+                                <td>
+                                    <figure class="itemside">
+                                        <div class="aside">
+                                            <img src="/media/{{ cart_item.get_product_image.image }}" class="img-sm">
+                                        </div>
+                                        <figcaption class="info">
+                                            <a href="#" class="title text-dark">
+                                                {{ cart_item.product.product_name }}</a>
+                                            {% if cart_item.size_variant %}
+                                            Size: {{ cart_item.size_variant.size_name }}
+                                            {% endif %}
+                                            {% if cart_item.color_variant %}
+                                            {% if cart_item.size_variant %}<br>
+                                            {% endif %}
+                                            Color: 
+                                            {{ cart_item.color_variant.color_name }}
+                                            {% endif %}
+                                        </figcaption>
+                                    </figure>
+                                </td>
+                                <td>
+                                    <!-- ID ko unique banaya cart_item.uid se -->
+                                    <select class="form-control" id="qtySelect-{{ cart_item.uid }}"
+                                        onchange="quantity_changed(this, '{{ cart_item.uid }}')">
+                                        <option value="1" 
+                                        {% if cart_item.quantity == 1 %}selected
+                                        {% endif %}>1</option>
+                                        <option value="2" 
+                                        {% if cart_item.quantity == 2 %}selected
+                                        {% endif %}>2</option>
+                                        <option value="3"
+                                         {% if cart_item.quantity == 3 %}selected
+                                         {% endif %}>3</option>
+
+                                        <!-- Agar quantity 3 se zyada hai, toh woh option dynamically yahan dikhega -->
+                                        {% if cart_item.quantity > 3 %}
+                                        <option value="{{ cart_item.quantity }}" selected>{{ cart_item.quantity }}
+                                        </option>
+                                        {% endif %}
+
+                                        <option value="more">More...</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class="price-wrap">
+                                        <!-- Is span par unique ID di hai taaki sirf isi product ka price update ho -->
+                                        <var class="price" id="item-total-{{ cart_item.uid }}">&#8377;
+                                            {{ cart_item.get_product_price }}</var>
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <a href="" class="btn btn-light" data-toggle="tooltip" title="Save to Wishlist">
+                                        <i class="fa fa-heart"></i>
+                                    </a>
+                                    <a href="{% url 'remove_cart' cart_item.uid %}" class="btn btn-light">Remove</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+
+                    <div class="card-body ">
+                        {% if cart.cart_items.exists and cart.get_cart_total > 0 %}
+                        <button id="rzp-button1" class="btn btn-primary float-md-right"> Make Purchase <i
+                                class="fa fa-chevron-right"></i> </button>
+                                {% else %}
+                                
+        <p class="text-danger text-center small mt-1">Please add items to your cart to make a purchase.</p>
+        <button id="rzp-button1" class="btn btn-primary float-md-right disabled" 
+        style="cursor: not-allowed; pointer-events: auto;" >Make Purchase</button>
+    {% endif %}
+                        <a href="{% url 'index' %}" class="btn btn-light"> <i class="fa fa-chevron-left"></i> Continue
+                            shopping </a>
+                    </div>
+                </div>
+
+                <div class="alert alert-success mt-3">
+                    <p class="icontext"><i class="icon text-success fa fa-truck"></i> Free Delivery within 1-2 weeks</p>
+                </div>
+            </main>
+
+            <aside class="col-md-3">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form method="POST">
+                            {% include 'base/alert.html' %}
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Have coupon?</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="coupon" placeholder="Coupon code">
+                                    <span class="input-group-append">
+                                        <button type="submit" class="btn btn-primary">Apply</button>
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if cart.coupon %}
+                            <a href="{% url 'remove_coupon' cart.uid %}" class="btn btn-success">
+                                <!-- {{ cart.coupon.coupon_code }} -->REMOVE COUPON
+                            </a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <dl class="dlist-align">
+                            <dt>Product Price:</dt>
+                            <!-- Hardcoded price hata kar dynamic ID lagayi -->
+                            <dd class="text-right" id="cart-subtotal">+ 
+                                &#8377;{{ cart.get_cart_subtotal|default:0 }}</dd>
+                        </dl>
+                        <dl class="dlist-align">
+                            <dt>Total Discount:</dt>
+                            <dd class="text-right text-success" id="cart-discount">
+                                {% if cart.coupon and cart.get_cart_subtotal >= cart.coupon.minimum_amount %}
+                                - &#8377;{{ cart.coupon.discount_price}}
+                                {% else %}
+                                &#8377;0 {% endif %}
+                            </dd>
+                        </dl>
+                        <dl class="dlist-align">
+                            <dt>Order Total:</dt>
+                            <dd class="text-right h5 text-dark"><strong id="cart-grand-total">&#8377;{{ cart.get_cart_total|default:0 }}</strong></dd>
+                        </dl>
+                        
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- More Quantity Modal -->
+<div class="modal fade" id="qtyModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Enter Quantity</h5>
+            </div>
+            <div class="modal-body">
+                <input type="number" id="customQty" class="form-control" min="1" value=" " placeholder="Enter Quantity here">
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cancelQty" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" id="applyQty" class="btn btn-primary">Apply</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let currentCartItemUid = null;
+    let currentSelectElement = null;
+
+    function quantity_changed(select, cartItemUid) {
+        if (select.value === "more") {
+            currentCartItemUid = cartItemUid;
+            currentSelectElement = select;
+            $('#qtyModal').modal('show');
+        } else {
+            sendQuantityUpdate(cartItemUid, select.value, select);
+        }
+    }
+
+    document.getElementById('cancelQty').addEventListener('click', function () {
+        if (currentSelectElement) {
+            currentSelectElement.value = "1"; // Default fall back style
+        }
+    });
+
+    document.getElementById('applyQty').addEventListener('click', function () {
+        let customQtyValue = document.getElementById('customQty').value;
+        if (customQtyValue && parseInt(customQtyValue) >= 1) {
+            // Dropdown component update
+            let dynamicOption = currentSelectElement.querySelector('option[value="' + customQtyValue + '"]');
+            if (!dynamicOption) {
+                dynamicOption = document.createElement('option');
+                dynamicOption.value = customQtyValue;
+                dynamicOption.text = customQtyValue;
+                currentSelectElement.add(dynamicOption, currentSelectElement.options[currentSelectElement.options.length - 1]);
+            }
+            currentSelectElement.value = customQtyValue;
+
+            sendQuantityUpdate(currentCartItemUid, customQtyValue, currentSelectElement);
+            $('#qtyModal').modal('hide');
+        }
+    });
+
+    function sendQuantityUpdate(cartItemUid, quantity, selectElement) {
+        fetch('/accounts/update-cart-quantity/', { // Apne main URL routing pattern ke mutabik verify kar lein
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: json = JSON.stringify({
+                'cart_item_uid': cartItemUid,
+                'quantity': quantity
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('item-total-' + cartItemUid).innerHTML = data.item_total_price;
+                    document.getElementById('cart-subtotal').innerHTML = data.cart_subtotal;
+                    document.getElementById('cart-discount').innerHTML = data.discount;
+                    document.getElementById('cart-grand-total').innerHTML = data.grand_total;
+
+                    if (data.discount === "-₹0") {
+                        // Page ko turant reload karo taaki Django ka alert msg screen par print ho jaye!
+                        window.location.reload();
+                    }
+
+                    if (data.coupon_error) {
+        // Aap alert dikha sakti hain ya kisi div me error text daal sakti hain
+                        alert(data.coupon_error);
+        
+        // Agar page par coupon code ka textbox hai, toh use khali kar dein
+                        var couponInput = document.getElementById('coupon-input-field');
+                        if (couponInput){ couponInput.value = ""; }
+        
+        // Refresh taaki agar koi coupon block screen par ho toh reset ho jaye (Optional)
+                        window.location.reload();
+                    }
+                
+                    }
+                else {
+                    alert('Error updating quantity: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    }
+</script>
+
+
+
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+    var options = {
+        "key": "rzp_test_SzPzObdJ4Ag10m", // Enter the Key ID generated from the Dashboard
+        "amount": "{{ payment.amount }}", // Amount is in currency subunits. 
+        "currency": "INR",
+        "name": "Ecomm", //your business name
+        "description": "Purchases",
+        // "image": "{{request.scheme}}://{{request.get_host}}/media/images/pratvicart.png",
+        "image":"https://cdn.vectorstock.com/i/1000v/88/60/shopping-cart-sign-red-icon-with-soft-vector-13248860.jpg",
+        "order_id": "{{ payment.id }}", // This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+
+        "prefill": {
+        "name": "{{ request.user.username }}",
+        "email": "{{ request.user.email }}",
+        "contact": "9999999999" // Agar user model me phone number hai toh wo pass karein
+    },
+        "handler": function (response) {
+
+            window.location.href = `http://127.0.0.1:8000/accounts/success/?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`
+
+        
+        },
+        // "callback_url": "https://eneqd3r9zrjok.x.pipedream.net/",
+
+        "theme": {
+            "color": "#3399cc"
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    rzp1.on('payment.failed', function (response) {
+        alert(response.error.code);
+        alert(response.error.description);
+        alert(response.error.source);
+        alert(response.error.step);
+        alert(response.error.reason);
+        alert(response.error.metadata.order_id);
+        alert(response.error.metadata.payment_id);
+    });
+    document.getElementById('rzp-button1').onclick = function (e) {
+        rzp1.open();
+        e.preventDefault();
+    }
+</script>
+
+{% endblock %}

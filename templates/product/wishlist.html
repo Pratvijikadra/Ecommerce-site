@@ -1,0 +1,39 @@
+<!-- {% extends "base.html" %}
+{% block start %}
+<section class="section-content padding-y bg-light" style="min-height: 80vh;">
+    <div class="container">
+        <h4 class="card-title mb-4 font-weight-bold">My Wishlist</h4>
+        <div class="row">
+            {% if wishlist_items %}
+                {% for item in wishlist_items %}
+                <div class="col-md-4 col-sm-6 col-lg-3 d-flex align-items-stretch">
+                    <div class="card card-product-grid w-100 shadow-sm border-0 mb-4 text-center p-3 bg-white">
+                        <a href="{% url 'get_product' item.product.slug %}" class="img-wrap d-block mb-3" style="height: 200px;">
+                            {% if item.product.product_images.all %}
+                                <img src="{{ item.product.product_images.first.image.url }}" alt="{{ item.product.product_name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            {% else %}
+                                <img src="/media/defaults/no-image.png" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            {% endif %}
+                        </a>
+                        <figcaption class="info-wrap">
+                            <a href="{% url 'get_product' item.product.slug %}" class="title text-dark font-weight-bold text-truncate d-block">
+                                {{ item.product.product_name }}
+                            </a>
+                            <div class="price mt-2 h5 text-primary">₹{{ item.product.price }}</div>
+                            <a href="{% url 'get_product' item.product.slug %}" class="btn btn-primary btn-sm btn-block mt-3">View Product</a>
+                        </figcaption>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5 bg-white rounded shadow-sm">
+                    <i class="fa fa-heart text-muted mb-3" style="font-size: 3.5rem; opacity: 0.3;"></i>
+                    <h5>Your Wishlist is empty!</h5>
+                    <p class="text-muted small">Explore more and add items to your wishlist.</p>
+                    <a href="{% url 'index' %}" class="btn btn-outline-primary btn-sm px-4">Explore Now</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %} -->
